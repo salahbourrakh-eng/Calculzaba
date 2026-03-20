@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Scientific Calculator</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #ffffff;
+            --btn-bg: #333;
+            --accent: #00adb5;
+            --op-bg: #444;
+        }
+
+        .light-theme {
+            --bg: #f4f4f4;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --btn-bg: #e0e0e0;
+            --accent: #007bff;
+            --op-bg: #d0d0d0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        .calc-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 20px;
+        }
+
+        .main-calc { width: 320px; }
+
+        #display {
+            width: 100%;
+            height: 60px;
+            font-size: 2rem;
+            text-align: right;
+            background: none;
+            border: none;
+            color: var(--text);
+            margin-bottom: 20px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            background: var(--btn-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover { opacity: 0.8; transform: translateY(-2px); }
+        .op { background: var(--op-bg); color: var(--accent); font-weight: bold; }
+        .equals { background: var(--accent); color: white; grid-column: span 2; }
+
+        .sidebar {
+            width: 200px;
+            border-left: 1px solid var(--op-bg);
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            max-height: 300px;
+        }
+
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px solid var(--op-bg);
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calc-container">
+    <div class="main-calc">
+        <div class="controls">
+            <button onclick="toggleTheme()">🌓 Theme</button>
+            <button onclick="copyResult()">📋 Copy</button>
+        </div>
+        <input type="text" id="display" disabled placeholder="0">
+        <div class="grid">
+            <button onclick="clearDisplay()" class="op">AC</button>
+            <button onclick="deleteLast()" class="op">DEL</button>
+            <button onclick="append('**')" class="op">xʸ</button>
+            <button onclick="append('/')" class="op">÷</button>
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button onclick="append('*')" class="op">×</button>
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button onclick="append('-')" class="op">−</button>
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button onclick="append('+')" class="op">+</button>
+            <button onclick="append('0')">0</button>
+            <button onclick="append('.')">.</button>
+            <button onclick="mathFunc('sqrt')">√</button>
+            <button onclick="mathFunc('pi')">π</button>
+            <button onclick="calculate()" class="equals">=</button>
+            <button onclick="append('(')">(</button>
+            <button onclick="append(')')">)</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h3>History</h3>
+        <div class="history-list" id="history"></div>
+        <button onclick="clearHistory()" style="margin-top:10px; font-size: 0.8rem;">Clear All</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    const historyList = document.getElementById('history');
+
+    function append(val) {
+        display.value += val;
+    }
+
+    function clearDisplay() {
+        display.value = '';
+    }
+
+    function deleteLast() {
+        display.value = display.value.slice(0, -1);
+    }
+
+    function mathFunc(type) {
+        if(type === 'sqrt') display.value = `Math.sqrt(${display.value})`;
+        if(type === 'pi') display.value += Math.PI.toFixed(4);
+    }
+
+    function calculate() {
+        try {
+            let expression = display.value;
+            let result = eval(expression);
+            addToHistory(`${expression} = ${result}`);
+            display.value = result;
+        } catch {
+            display.value = "Error";
+        }
+    }
+
+    function addToHistory(entry) {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerText = entry;
+        div.onclick = () => display.value = entry.split('=')[1].trim();
+        historyList.prepend(div);
+    }
+
+    function clearHistory() {
+        historyList.innerHTML = '';
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-theme');
+    }
+
+    function copyResult() {
+        navigator.clipboard.writeText(display.value);
+        alert("Copied to clipboard!");
+    }
+</script>
+
+</body>
+</html>
